@@ -55,17 +55,22 @@ main() {
         local URL="$URL/packages"
     fi
 
-    # use '-L' because github will redirect it, and we check DB only.
-    http_code=$(curl -L -o /dev/null -w "%{http_code}" "$URL/$PACKAGE_DB")
-    if [ "$http_code" -eq 200 ]; then
-        curl -L -o $PACKAGE_DB "$URL/$PACKAGE_DB"
-        curl -L -o $FILES_DB "$URL/$FILES_DB"
-    fi
+    # Only a missing database should start a new repository.
+    local http_code timestamp
+    http_code=$(curl -L -o "$PACKAGE_DB" -w "%{http_code}" "$URL/$PACKAGE_DB")
+    if [[ $http_code == 200 ]]; then
+        curl -fL -o "$FILES_DB" "$URL/$FILES_DB"
 
-    # TODO: rollback when the db is broken
-    local timestamp=$(date '+%Y-%m-%d')
-    cp $PACKAGE_DB $PACKAGE_DB-$timestamp
-    cp $FILE_DB $FILE_DB-$timestamp
+        # TODO: rollback when the db is broken
+        timestamp=$(date '+%Y-%m-%d')
+        cp -- "$PACKAGE_DB" "${PACKAGE_DB}-$timestamp"
+        cp -- "$FILES_DB" "${FILES_DB}-$timestamp"
+    elif [[ $http_code == 404 ]]; then
+        rm -f -- "$PACKAGE_DB"
+    else
+        echo "Failed to download $PACKAGE_DB (HTTP $http_code)" >&2
+        return 1
+    fi
 
     # don't use --new, it only adds packages that are not already in the databases, not --sign for now
     # This causes package info unchanged, new package may not be same as the old, like size
