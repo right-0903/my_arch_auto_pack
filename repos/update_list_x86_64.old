@@ -1,1 +1,11 @@
-succeed	linux-gaokun3	7.3.3-1
+succeed	pamac-aur	12.0.0-1
+failed	linux-gaokun3	7.3.9-1
+succeed	tor-browser-bin	16.0.3-1
+succeed	shelly-bin	3.4.3-1
+succeed	spotify	1.3.12.2781-1
+succeed	docker-desktop	4.103.0-1
+succeed	wemeet-bin	3.26.10.401-6
+succeed	libpamac-aur	12.0.0-1
+succeed	tuxedo-control-center-bin	3.1.4-1
+succeed	kc57-drivers-dkms	4.25.2-1
+succeed	teams-for-linux-bin	2.35.0-1
